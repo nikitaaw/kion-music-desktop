@@ -55,11 +55,15 @@ sudo apt install ./kion-music_1.0.0_all.deb
 ## Состав пакета
 
 ```
-/usr/bin/kion-music                              обёртка запуска (учёт NVIDIA)
-/usr/share/kion-music/kion_music.py              приложение (Python 3 + GTK 3 + WebKit2GTK)
-/usr/share/applications/ru.mts.kionmusic.desktop ярлык
-/usr/share/icons/hicolor/{192x192,512x512}/apps/kion-music.png  иконка
+/usr/bin/kion-music                                     обёртка запуска (учёт NVIDIA)
+/usr/share/kion-music/kion_music.py                     приложение (Python 3 + GTK 3 + WebKit2GTK)
+/usr/share/applications/io.github.nikitaaw.KionMusic.desktop              ярлык
+/usr/share/metainfo/io.github.nikitaaw.KionMusic.metainfo.xml             AppStream-метаданные
+/usr/share/icons/hicolor/{192x192,512x512}/apps/io.github.nikitaaw.KionMusic.png  иконка
 ```
+
+Те же исходники используются для Flatpak-сборки (манифест
+`io.github.nikitaaw.KionMusic.yml` в корне репозитория).
 
 ## Правовая оговорка
 

@@ -1,5 +1,6 @@
-4032c43e451c82afb75064ea9b8f99e1  usr/bin/kion-music
-4ff7fc8edd46e63ec4b377d0d5d9f558  usr/share/applications/ru.mts.kionmusic.desktop
-330ad33984e77212ead6ea90bba2e2b7  usr/share/icons/hicolor/192x192/apps/kion-music.png
-1e9365f65c9c60be59b7593086e3f351  usr/share/icons/hicolor/512x512/apps/kion-music.png
-6ccb1321b8e3ed204c4aa3b79006dfbf  usr/share/kion-music/kion_music.py
+25fb7cd1a162ba61ef92d0c628165a5e  usr/bin/kion-music
+2c308197b9fe55f915523cc676130340  usr/share/applications/io.github.nikitaaw.KionMusic.desktop
+330ad33984e77212ead6ea90bba2e2b7  usr/share/icons/hicolor/192x192/apps/io.github.nikitaaw.KionMusic.png
+1e9365f65c9c60be59b7593086e3f351  usr/share/icons/hicolor/512x512/apps/io.github.nikitaaw.KionMusic.png
+d84ef6e7fcdef811715d201e3e95e53a  usr/share/kion-music/kion_music.py
+35024c0af690d81a9a31c6ca13d74794  usr/share/metainfo/io.github.nikitaaw.KionMusic.metainfo.xml

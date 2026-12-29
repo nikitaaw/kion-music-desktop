@@ -9,7 +9,8 @@ VERSION="$(sed -n 's/^Version: *//p' pkg/DEBIAN/control | head -n1)"
 chmod 0755 pkg/usr/bin/kion-music pkg/DEBIAN/postinst pkg/DEBIAN/postrm
 chmod 0644 pkg/DEBIAN/control \
     pkg/usr/share/kion-music/kion_music.py \
-    pkg/usr/share/applications/ru.mts.kionmusic.desktop
+    pkg/usr/share/applications/io.github.nikitaaw.KionMusic.desktop \
+    pkg/usr/share/metainfo/io.github.nikitaaw.KionMusic.metainfo.xml
 find pkg/usr/share/icons -type f -exec chmod 0644 {} +
 
 # Контрольные суммы

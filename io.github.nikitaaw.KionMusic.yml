@@ -1,0 +1,41 @@
+app-id: io.github.nikitaaw.KionMusic
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: kion-music
+
+finish-args:
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=dri
+  - --share=ipc
+  - --filesystem=xdg-download
+  - --talk-name=org.freedesktop.Notifications
+
+modules:
+  - name: kion-music
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 kion-music /app/bin/kion-music
+      - install -Dm755 kion_music.py /app/share/kion-music/kion_music.py
+      - install -Dm644 io.github.nikitaaw.KionMusic.desktop /app/share/applications/io.github.nikitaaw.KionMusic.desktop
+      - install -Dm644 io.github.nikitaaw.KionMusic.metainfo.xml /app/share/metainfo/io.github.nikitaaw.KionMusic.metainfo.xml
+      - install -Dm644 kion-music-512.png /app/share/icons/hicolor/512x512/apps/io.github.nikitaaw.KionMusic.png
+      - install -Dm644 kion-music-192.png /app/share/icons/hicolor/192x192/apps/io.github.nikitaaw.KionMusic.png
+    sources:
+      - type: file
+        path: linux/pkg/usr/bin/kion-music
+      - type: file
+        path: linux/pkg/usr/share/kion-music/kion_music.py
+      - type: file
+        path: linux/pkg/usr/share/applications/io.github.nikitaaw.KionMusic.desktop
+      - type: file
+        path: linux/pkg/usr/share/metainfo/io.github.nikitaaw.KionMusic.metainfo.xml
+      - type: file
+        path: linux/pkg/usr/share/icons/hicolor/512x512/apps/io.github.nikitaaw.KionMusic.png
+        dest-filename: kion-music-512.png
+      - type: file
+        path: linux/pkg/usr/share/icons/hicolor/192x192/apps/io.github.nikitaaw.KionMusic.png
+        dest-filename: kion-music-192.png

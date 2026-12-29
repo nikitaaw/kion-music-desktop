@@ -6,10 +6,14 @@ linux/build/
 windows/.venv/
 windows/build/
 windows/dist/
+windows/*.spec
+
+# Flatpak
+build-dir/
+repo/
+.flatpak-builder/
+*.flatpak
 
 # Python
 __pycache__/
 *.pyc
-
-# ��������� PyInstaller
-windows/*.spec

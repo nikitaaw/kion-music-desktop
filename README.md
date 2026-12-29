@@ -9,6 +9,7 @@ APK из Huawei AppGallery — Android-сборка, нативно в Linux и 
 | Платформа | Технология | Артефакт |
 |---|---|---|
 | Ubuntu / Linux Mint | Python 3 + GTK 3 + WebKit2GTK | `kion-music_1.0.0_all.deb` |
+| Linux Mint (Flatpak) | org.gnome.Platform (WebKit2GTK) | `KionMusic-1.0.0-x86_64.flatpak` |
 | Windows 10/11 x64 | Python + pywebview + Edge WebView2 | `KionMusic.exe` (portable zip) |
 
 ## Возможности
@@ -26,7 +27,7 @@ APK из Huawei AppGallery — Android-сборка, нативно в Linux и 
 
 ## Установка
 
-### Linux (Ubuntu 22.04/24.04, Linux Mint 21/22)
+### Linux (Ubuntu 22.04/24.04, Linux Mint 21/22) — .deb
 
 ```bash
 sudo apt install ./linux/kion-music_1.0.0_all.deb
@@ -35,6 +36,21 @@ sudo apt install ./linux/kion-music_1.0.0_all.deb
 Зависимости подтягиваются автоматически: `python3-gi`, `gir1.2-gtk-3.0`,
 `gir1.2-webkit2-4.1` (Ubuntu 24.04 / Mint 22) или `gir1.2-webkit2-4.0`
 (Ubuntu 22.04 / Mint 21). Запуск — из меню приложений или `kion-music`.
+
+### Linux Mint — Flatpak
+
+Нужен Flatpak (на Mint он обычно уже установлен; для установки: `sudo apt install flatpak`
+и при необходимости `flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo`,
+затем перезаход в сессию).
+
+```bash
+flatpak install --user ./KionMusic-1.0.0-x86_64.flatpak
+flatpak run io.github.nikitaaw.KionMusic
+```
+
+Приложение и ярлык «КИОН Музыка» появятся в меню. Runtime `org.gnome.Platform//51`
+(в нём уже есть Python/PyGObject и WebKit2GTK) Flatpak докачает сам.
+Профиль и вход хранятся внутри песочницы (`~/.var/app/io.github.nikitaaw.KionMusic`).
 
 ### Windows 10/11 x64
 
@@ -74,12 +90,23 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 Скрипт создаёт `.venv`, ставит `pywebview` + `pyinstaller` и собирает
 `dist\KionMusic.exe` и `dist\KionMusic-1.0.0-win64.zip`.
 
+### Flatpak (Linux)
+
+```bash
+flatpak-builder --force-clean --disable-rofiles-fuse --repo=repo build-dir io.github.nikitaaw.KionMusic.yml
+flatpak build-bundle repo KionMusic-1.0.0-x86_64.flatpak io.github.nikitaaw.KionMusic
+```
+
+Манифест `io.github.nikitaaw.KionMusic.yml` лежит в корне репозитория и использует
+те же исходники, что и .deb (`linux/pkg/`).
+
 ## Структура репозитория
 
 ```
+io.github.nikitaaw.KionMusic.yml  манифест Flatpak (org.gnome.Platform 51)
 linux/    .deb-пакет: pkg/ (DEBIAN + /usr), build.sh, build.ps1, README.md
 windows/  app.py (pywebview), build.ps1, assets/kion-music.ico
-ci/       build.yml — workflow GitHub Actions (Linux + Windows);
+ci/       build.yml — workflow GitHub Actions (Linux + Flatpak + Windows);
           для автозапуска перенести в .github/workflows/build.yml
 ```
 

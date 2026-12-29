@@ -11,7 +11,7 @@ import os
 import sys
 import urllib.parse
 
-APP_ID = "ru.mts.kionmusic"
+APP_ID = "io.github.nikitaaw.KionMusic"
 APP_NAME = "КИОН Музыка"
 APP_VERSION = "1.0.0"
 DEFAULT_URL = "https://music.mts.ru/"
@@ -160,7 +160,7 @@ class MainWindow(Gtk.ApplicationWindow):
         self.set_title(APP_NAME)
         self.set_default_size(1280, 840)
         self.set_size_request(400, 560)
-        self.set_icon_name("kion-music")
+        self.set_icon_name(APP_ID)
         self.set_position(Gtk.WindowPosition.CENTER)
 
         # Загрузки сайта — в папку «Загрузки» с уведомлением по завершении
@@ -311,7 +311,7 @@ class MainWindow(Gtk.ApplicationWindow):
         popup.set_transient_for(self)
         popup.set_title(APP_NAME)
         popup.set_default_size(1000, 720)
-        popup.set_icon_name("kion-music")
+        popup.set_icon_name(APP_ID)
         popup.add(child)
         self._wire_view(child, popup)
         popup.show_all()
@@ -496,7 +496,7 @@ class KionMusicApp(Gtk.Application):
             "Неофициальный настольный клиент КИОН Музыка (веб-обёртка GTK 3 + WebKit2GTK).\n"
             "Сервис: music.mts.ru. Товарные знаки и контент принадлежат их правообладателям."
         )
-        dialog.set_logo_icon_name("kion-music")
+        dialog.set_logo_icon_name(APP_ID)
         dialog.set_website("https://music.mts.ru/")
         dialog.set_website_label("music.mts.ru")
         dialog.connect("response", lambda d, _r: d.destroy())

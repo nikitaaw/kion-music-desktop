@@ -3,8 +3,10 @@
 
 # На проприетарном драйвере NVIDIA отключаем DMA-BUF рендерер WebKit,
 # иначе возможно чёрное окно (переменную можно переопределить снаружи).
-if [ -r /proc/driver/nvidia/version ] && [ -z "${WEBKIT_DISABLE_DMABUF_RENDERER:-}" ]; then
+# В Flatpak-песочнице (/.flatpak-info) эту работу берёт на себя сам Flatpak.
+if [ ! -f /.flatpak-info ] && [ -r /proc/driver/nvidia/version ] && [ -z "${WEBKIT_DISABLE_DMABUF_RENDERER:-}" ]; then
     export WEBKIT_DISABLE_DMABUF_RENDERER=1
 fi
 
-exec python3 /usr/share/kion-music/kion_music.py "$@"
+SELF_DIR="$(cd "$(dirname "$0")" && pwd)"
+exec python3 "$SELF_DIR/../share/kion-music/kion_music.py" "$@"
