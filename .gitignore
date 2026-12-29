@@ -1,0 +1,15 @@
+# Сборка Linux
+linux/*.deb
+linux/build/
+
+# Сборка Windows
+windows/.venv/
+windows/build/
+windows/dist/
+
+# Python
+__pycache__/
+*.pyc
+
+# ��������� PyInstaller
+windows/*.spec

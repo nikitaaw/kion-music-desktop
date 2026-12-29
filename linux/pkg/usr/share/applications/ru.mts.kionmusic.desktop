@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=КИОН Музыка
+Name[en]=KION Music
+Comment=Музыкальный стриминг (неофициальный клиент)
+Exec=kion-music %u
+Icon=kion-music
+Terminal=false
+Categories=AudioVideo;Audio;Player;Music;
+Keywords=музыка;kion;кион;mts;мтс;music;streaming;
+StartupNotify=true
+StartupWMClass=KionMusic
