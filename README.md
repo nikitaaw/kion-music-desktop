@@ -79,7 +79,8 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 linux/    .deb-пакет: pkg/ (DEBIAN + /usr), build.sh, build.ps1, README.md
 windows/  app.py (pywebview), build.ps1, assets/kion-music.ico
-.github/  workflow сборки релизов (Linux + Windows)
+ci/       build.yml — workflow GitHub Actions (Linux + Windows);
+          для автозапуска перенести в .github/workflows/build.yml
 ```
 
 ## Правовая оговорка
