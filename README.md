@@ -106,8 +106,7 @@ flatpak build-bundle repo KionMusic-1.0.0-x86_64.flatpak io.github.nikitaaw.Kion
 io.github.nikitaaw.KionMusic.yml  манифест Flatpak (org.gnome.Platform 51)
 linux/    .deb-пакет: pkg/ (DEBIAN + /usr), build.sh, build.ps1, README.md
 windows/  app.py (pywebview), build.ps1, assets/kion-music.ico
-ci/       build.yml — workflow GitHub Actions (Linux + Flatpak + Windows);
-          для автозапуска перенести в .github/workflows/build.yml
+.github/workflows/build.yml  CI: .deb, Windows zip и Flatpak (по тегам v* — релиз)
 ```
 
 ## Правовая оговорка
