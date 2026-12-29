@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""КИОН Музыка — неофициальный настольный клиент для Windows.
+"""КИОН Музыка — неофициальный настольный клиент для Windows (1.0.2).
 
 Обёртка (pywebview + Microsoft Edge WebView2) вокруг веб-плеера music.mts.ru:
-вход в аккаунт, прослушивание музыки, загрузка треков, полноэкранный режим.
+вход в аккаунт (отдельное окно авторизации), прослушивание музыки,
+загрузка треков в «Загрузки» с уникальными именами, полноэкранный режим.
 """
 
 import os
 import sys
+import threading
+import time
 import webbrowser
 
 APP_NAME = "КИОН Музыка"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.2"
 DEFAULT_URL = "https://music.mts.ru/"
 
 
@@ -83,11 +86,17 @@ class Api:
     """Методы, доступные из страницы как window.pywebview.api.*"""
 
     def __init__(self):
-        self.window = None
-        self.home_url = DEFAULT_URL
+        # Поля с подчёркиванием: pywebview не обходит их при экспорте JS-API
+        # (иначе рекурсивно обходится всё дерево window.native и COM-объектов)
+        self._window = None
+        self._home_url = DEFAULT_URL
+
+    def _attach(self, window, home_url):
+        self._window = window
+        self._home_url = home_url
 
     def action(self, name):
-        win = self.window
+        win = self._window
         if win is None:
             return False
         try:
@@ -100,9 +109,9 @@ class Api:
             elif name == "forward":
                 win.run_js("history.forward()")
             elif name == "home":
-                win.load_url(self.home_url)
+                win.load_url(self._home_url)
             elif name == "browser":
-                webbrowser.open(win.get_current_url() or self.home_url)
+                webbrowser.open(win.get_current_url() or self._home_url)
             elif name == "quit":
                 win.destroy()
             else:
@@ -131,10 +140,77 @@ def storage_directory():
         return None
 
 
+# ────── Загрузки: «Загрузки» + уникальные имена + уведомление ──────
+
+def downloads_directory():
+    path = None
+    try:
+        import winreg
+        subkey = r"Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders"
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, subkey) as key:
+            value, _ = winreg.QueryValueEx(key, "{374DE290-123F-4565-9164-39C4925E467B}")
+            path = os.path.expandvars(value)
+    except Exception:
+        path = None
+    if not path:
+        path = os.path.join(os.path.expanduser("~"), "Downloads")
+    try:
+        os.makedirs(path, exist_ok=True)
+    except OSError:
+        pass
+    return path
+
+
+def unique_filename(directory, filename):
+    filename = os.path.basename((filename or "").strip()) or "download"
+    base, ext = os.path.splitext(filename)
+    candidate = os.path.join(directory, filename)
+    index = 1
+    while os.path.exists(candidate):
+        candidate = os.path.join(directory, "%s (%d)%s" % (base, index, ext))
+        index += 1
+    return candidate
+
+
+_notify_icon = None
+
+
+def notify(title, body):
+    # Всплывающее уведомление через NotifyIcon (WinForms уже загружен pywebview)
+    global _notify_icon
+    try:
+        import clr
+        clr.AddReference("System.Windows.Forms")
+        clr.AddReference("System.Drawing")
+        from System.Drawing import SystemIcons
+        from System.Windows.Forms import NotifyIcon, ToolTipIcon
+        if _notify_icon is None:
+            icon = NotifyIcon()
+            icon.Icon = SystemIcons.Information
+            icon.Text = APP_NAME[:63]
+            icon.Visible = True
+            _notify_icon = icon
+        _notify_icon.ShowBalloonTip(4000, title, body, ToolTipIcon.Info)
+    except Exception:
+        pass
+
+
+def wire_window(win):
+    def on_loaded():
+        try:
+            win.run_js(KEY_SCRIPT)
+        except Exception:
+            pass
+
+    try:
+        win.events.loaded += on_loaded
+    except Exception:
+        pass
+
+
 def main():
     url = resolve_url()
     api = Api()
-    api.home_url = url
 
     window = webview.create_window(
         APP_NAME,
@@ -146,19 +222,101 @@ def main():
         background_color="#0a0a0f",
         text_select=True,
     )
-    api.window = window
+    api._attach(window, url)
 
     # Настройки pywebview — до запуска цикла
-    webview.settings["ALLOW_DOWNLOADS"] = True            # диалог сохранения файла
-    webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = False  # OAuth-попапы в этом же окне
+    webview.settings["ALLOW_DOWNLOADS"] = True            # запасной вариант — диалог сохранения
+    webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = False  # запасной вариант — в этом же окне
 
-    def on_loaded():
+    wire_window(window)
+
+    # ────── Всплывающие окна (OAuth-вход, target=_blank) ──────
+    # Как в Linux-версии 1.0.2: отдельное окно приложения с тем же профилем
+    # (общие cookies), чтобы вход в аккаунт не подменял основное окно.
+
+    def open_popup(uri):
+        if not uri:
+            return
         try:
-            window.run_js(KEY_SCRIPT)
+            popup_api = Api()
+            popup = webview.create_window(
+                APP_NAME,
+                uri,
+                js_api=popup_api,
+                width=1000,
+                height=720,
+                min_size=(420, 520),
+                background_color="#0a0a0f",
+                text_select=True,
+            )
+            popup_api._attach(popup, url)
+            wire_window(popup)
         except Exception:
             pass
 
-    window.events.loaded += on_loaded
+    # ────── Тонкая настройка WebView2 до его инициализации ──────
+    # pywebview подписывается на события WebView2 в on_webview_ready; подменяем
+    # обработчики на уровне экземпляра EdgeChrome до этого момента. Если не
+    # успели — остаются штатные обработчики pywebview (диалог сохранения и
+    # открытие ссылки в этом же окне), приложение продолжает работать.
+
+    def install_hooks():
+        native = None
+        gui = None
+        for _ in range(300):
+            native = getattr(window, "native", None)
+            gui = getattr(native, "browser", None) if native is not None else None
+            if gui is not None and getattr(gui, "webview", None) is not None:
+                break
+            time.sleep(0.01)
+        if gui is None or getattr(gui, "webview", None) is None:
+            return
+
+        def on_download_starting(sender, args):
+            try:
+                suggested = os.path.basename(str(args.ResultFilePath) or "") or "download"
+                target = unique_filename(downloads_directory(), suggested)
+                args.ResultFilePath = target
+                args.Handled = True
+                operation = args.DownloadOperation
+                name = os.path.basename(target)
+                state = {"done": False}
+
+                def on_state_changed(op, _event_args):
+                    if state["done"]:
+                        return
+                    try:
+                        status = op.State.ToString()
+                    except Exception:
+                        status = str(op.State)
+                    if status == "Completed":
+                        state["done"] = True
+                        notify("Загрузка завершена", "%s — сохранено в «Загрузки»" % name)
+                    elif status == "Interrupted":
+                        state["done"] = True
+                        try:
+                            reason = op.InterruptReason.ToString()
+                        except Exception:
+                            reason = ""
+                        notify("Ошибка загрузки", "%s: %s" % (name, reason))
+
+                operation.StateChanged += on_state_changed
+            except Exception:
+                pass
+
+        gui.on_download_starting = on_download_starting
+
+        def on_new_window_request(sender, args):
+            try:
+                uri = str(args.Uri)
+                args.Handled = True
+            except Exception:
+                return
+            threading.Thread(target=open_popup, args=(uri,), daemon=True).start()
+
+        gui.on_new_window_request = on_new_window_request
+
+    threading.Thread(target=install_hooks, daemon=True).start()
 
     debug = bool(os.environ.get("KION_DEBUG"))
     user_agent = os.environ.get("KION_UA") or None

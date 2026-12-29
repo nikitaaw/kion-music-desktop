@@ -10,15 +10,18 @@ APK из Huawei AppGallery — Android-сборка, нативно в Linux и 
 |---|---|---|
 | Ubuntu / Linux Mint | Python 3 + GTK 3 + WebKit2GTK | `kion-music_1.0.2_all.deb` |
 | Arch Linux / Arch Linux ARM | Python 3 + GTK 3 + WebKit2GTK (PKGBUILD) | `arch/kion-music-1.0.2-1-any.pkg.tar.zst` |
-| Linux Mint (Flatpak) | org.gnome.Platform (WebKit2GTK) | `KionMusic-1.0.0-x86_64.flatpak` |
-| Windows 10/11 x64 | Python + pywebview + Edge WebView2 | `KionMusic.exe` (portable zip) |
+| Linux Mint (Flatpak) | org.gnome.Platform (WebKit2GTK) | `KionMusic-1.0.2-x86_64.flatpak` |
+| Windows 10/11 x64 | Python + pywebview + Edge WebView2 | `KionMusic-1.0.2-win64.zip` |
 
 ## Возможности
 
 - вход в аккаунт, воспроизведение, плейлисты — весь функционал веб-плеера;
 - постоянный профиль: вход сохраняется между запусками
   (Linux: `~/.local/share/kion-music`, Windows: `%LOCALAPPDATA%\KionMusic`);
-- загрузка треков: на Linux — в «Загрузки» + уведомление, на Windows — диалог сохранения файла;
+- окно авторизации: всплывающие окна (OAuth-вход, `target=_blank`) открываются
+  отдельным окном приложения с общим профилем;
+- загрузка треков: автоматически в «Загрузки» с уникальными именами и уведомлением
+  (Linux и Windows);
 - горячие клавиши: `F11` — полный экран, `Ctrl+R` / `F5` — обновить,
   `Alt+←` / `Alt+→` — назад/вперёд, `Alt+Home` — на главную,
   `Ctrl+Shift+O` — открыть в браузере, `Ctrl+Q` — выход;
@@ -72,7 +75,7 @@ cd arch && makepkg -si
 затем перезаход в сессию).
 
 ```bash
-flatpak install --user ./KionMusic-1.0.0-x86_64.flatpak
+flatpak install --user ./KionMusic-1.0.2-x86_64.flatpak
 flatpak run io.github.nikitaaw.KionMusic
 ```
 
@@ -82,12 +85,23 @@ flatpak run io.github.nikitaaw.KionMusic
 
 ### Windows 10/11 x64
 
-1. Скачайте `KionMusic-1.0.0-win64.zip` из раздела **Releases** и распакуйте.
+1. Скачайте `KionMusic-1.0.2-win64.zip` из раздела **Releases** и распакуйте.
 2. Запустите `KionMusic.exe`.
 3. Нужен Microsoft Edge WebView2 Runtime (в Windows 11 уже есть, в Windows 10
    ставится вместе с Microsoft Edge; при отсутствии — [Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)).
 4. Файл не подписан сертификатом, поэтому SmartScreen может показать предупреждение:
    «Подробнее» → «Выполнить в любом случае».
+
+### Что исправлено в 1.0.2 (Windows)
+
+- **Окно авторизации**: всплывающие окна WebView2 (`NewWindowRequested`) больше не
+  подменяют основное окно — открывается отдельное окно приложения с тем же
+  профилем (общие cookies); в нём работают горячие клавиши.
+- **Загрузки треков**: автосохранение в «Загрузки» (`Downloads`) через
+  `DownloadStarting` с уникальными именами (`файл (1).mp3`), без диалога,
+  с уведомлением о завершении/ошибке (WinForms NotifyIcon).
+- Версия 1.0.2 в приложении и ресурсах exe (FileVersion/ProductVersion),
+  обновлён portable zip.
 
 ## Переменные окружения
 
@@ -115,14 +129,15 @@ cd windows
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-Скрипт создаёт `.venv`, ставит `pywebview` + `pyinstaller` и собирает
-`dist\KionMusic.exe` и `dist\KionMusic-1.0.0-win64.zip`.
+Скрипт берёт версию из `APP_VERSION` в `app.py`, создаёт `.venv`, ставит
+`pywebview` + `pyinstaller` и собирает `dist\KionMusic.exe` и
+`dist\KionMusic-1.0.2-win64.zip`.
 
 ### Flatpak (Linux)
 
 ```bash
 flatpak-builder --force-clean --disable-rofiles-fuse --repo=repo build-dir io.github.nikitaaw.KionMusic.yml
-flatpak build-bundle repo KionMusic-1.0.0-x86_64.flatpak io.github.nikitaaw.KionMusic
+flatpak build-bundle repo KionMusic-1.0.2-x86_64.flatpak io.github.nikitaaw.KionMusic
 ```
 
 Манифест `io.github.nikitaaw.KionMusic.yml` лежит в корне репозитория и использует
