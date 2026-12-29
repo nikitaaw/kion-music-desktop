@@ -8,7 +8,8 @@ APK из Huawei AppGallery — Android-сборка, нативно в Linux и 
 
 | Платформа | Технология | Артефакт |
 |---|---|---|
-| Ubuntu / Linux Mint | Python 3 + GTK 3 + WebKit2GTK | `kion-music_1.0.0_all.deb` |
+| Ubuntu / Linux Mint | Python 3 + GTK 3 + WebKit2GTK | `kion-music_1.0.2_all.deb` |
+| Arch Linux / Arch Linux ARM | Python 3 + GTK 3 + WebKit2GTK (PKGBUILD) | `arch/kion-music-1.0.2-1-any.pkg.tar.zst` |
 | Linux Mint (Flatpak) | org.gnome.Platform (WebKit2GTK) | `KionMusic-1.0.0-x86_64.flatpak` |
 | Windows 10/11 x64 | Python + pywebview + Edge WebView2 | `KionMusic.exe` (portable zip) |
 
@@ -30,12 +31,39 @@ APK из Huawei AppGallery — Android-сборка, нативно в Linux и 
 ### Linux (Ubuntu 22.04/24.04, Linux Mint 21/22) — .deb
 
 ```bash
-sudo apt install ./linux/kion-music_1.0.0_all.deb
+sudo apt install ./linux/kion-music_1.0.2_all.deb
 ```
 
 Зависимости подтягиваются автоматически: `python3-gi`, `gir1.2-gtk-3.0`,
 `gir1.2-webkit2-4.1` (Ubuntu 24.04 / Mint 22) или `gir1.2-webkit2-4.0`
 (Ubuntu 22.04 / Mint 21). Запуск — из меню приложений или `kion-music`.
+
+### Arch Linux / Arch Linux ARM — пакет или PKGBUILD
+
+Готовый пакет:
+
+```bash
+sudo pacman -U arch/kion-music-1.0.2-1-any.pkg.tar.zst
+```
+
+Или сборка из `PKGBUILD`:
+
+```bash
+cd arch && makepkg -si
+```
+
+Зависимости: `python`, `python-gobject`, `gtk3`, `webkit2gtk-4.1`.
+
+### Что исправлено в 1.0.2 (Linux)
+
+- **Окно авторизации**: разрешены всплывающие окна
+  (`javascript-can-open-windows-automatically`), окно входа показывается
+  после `ready-to-show` и привязано к приложению.
+- **Загрузки треков**: реализован `decide-destination` — файлы сохраняются в
+  «Загрузки» (`$XDG_DOWNLOAD_DIR` или `~/Downloads`) с уникальными именами и
+  уведомлением о завершении.
+- Включён `enable-encrypted-media`, исправлена горячая клавиша `F5`.
+- Добавлена сборка для Arch Linux (`arch/PKGBUILD`).
 
 ### Linux Mint — Flatpak
 
@@ -105,6 +133,7 @@ flatpak build-bundle repo KionMusic-1.0.0-x86_64.flatpak io.github.nikitaaw.Kion
 ```
 io.github.nikitaaw.KionMusic.yml  манифест Flatpak (org.gnome.Platform 51)
 linux/    .deb-пакет: pkg/ (DEBIAN + /usr), build.sh, build.ps1, README.md
+arch/     PKGBUILD и готовый пакет для Arch Linux / Arch Linux ARM
 windows/  app.py (pywebview), build.ps1, assets/kion-music.ico
 .github/workflows/build.yml  CI: .deb, Windows zip и Flatpak (по тегам v* — релиз)
 ```

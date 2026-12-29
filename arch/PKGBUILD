@@ -1,0 +1,43 @@
+# Maintainer: Kion Music contributors
+pkgname=kion-music
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="КИОН Музыка — неофициальный настольный клиент для Linux (GTK 3 + WebKit2GTK)"
+arch=('any')
+url="https://music.mts.ru/"
+license=('MIT')
+depends=('python' 'python-gobject' 'gtk3' 'webkit2gtk-4.1')
+optdepends=(
+  'xdg-utils: открытие внешних ссылок в системном браузере'
+  'libnotify: уведомления о завершении загрузок'
+)
+conflicts=('kion-music-desktop')
+source=(
+  "kion-music"
+  "kion_music.py"
+  "io.github.nikitaaw.KionMusic.desktop"
+  "io.github.nikitaaw.KionMusic.metainfo.xml"
+  "io.github.nikitaaw.KionMusic-192.png"
+  "io.github.nikitaaw.KionMusic-512.png"
+)
+sha256sums=(
+  'd46fd8c7dd21ed8765588826205284072ecaea92babe2d1f73726145db7cb5e7'
+  '18631106f6bb5bd9d52a38d358cdfb391df81bd51cc2415bd24250daf3da8457'
+  '4b0e94a87a1ef78783140cca74298695868380e0219785bc1340d9eed981fe06'
+  '9436dc3254bc15d9fef19dc7dfbd689cb300aaf1e2d71c9bd9c1afeccb6aa6b6'
+  'c8aa97b11352c418e77f60146d6d20340685d6abf4fff269612ed238901523cc'
+  '95986a00072475228566989a6f098eeffe32729a016c0a1e93514ddfec945c71'
+)
+
+package() {
+  install -Dm755 "$srcdir/kion-music" "$pkgdir/usr/bin/kion-music"
+  install -Dm644 "$srcdir/kion_music.py" "$pkgdir/usr/share/kion-music/kion_music.py"
+  install -Dm644 "$srcdir/io.github.nikitaaw.KionMusic.desktop" \
+    "$pkgdir/usr/share/applications/io.github.nikitaaw.KionMusic.desktop"
+  install -Dm644 "$srcdir/io.github.nikitaaw.KionMusic.metainfo.xml" \
+    "$pkgdir/usr/share/metainfo/io.github.nikitaaw.KionMusic.metainfo.xml"
+  install -Dm644 "$srcdir/io.github.nikitaaw.KionMusic-192.png" \
+    "$pkgdir/usr/share/icons/hicolor/192x192/apps/io.github.nikitaaw.KionMusic.png"
+  install -Dm644 "$srcdir/io.github.nikitaaw.KionMusic-512.png" \
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/io.github.nikitaaw.KionMusic.png"
+}

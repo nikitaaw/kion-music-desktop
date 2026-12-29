@@ -24,7 +24,7 @@ APK из Huawei AppGallery — Android-сборка, нативно в Ubuntu о
 ## Установка
 
 ```bash
-sudo apt install ./kion-music_1.0.0_all.deb
+sudo apt install ./kion-music_1.0.2_all.deb
 ```
 
 `apt` сам подтянет зависимости: `python3-gi`, `gir1.2-gtk-3.0`,
@@ -33,6 +33,15 @@ sudo apt install ./kion-music_1.0.0_all.deb
 
 Запуск: из меню приложений («КИОН Музыка») или командой `kion-music`.
 Удаление: `sudo apt remove kion-music` (профиль в домашнем каталоге не удаляется).
+
+## Что исправлено в 1.0.2
+
+- **Окно авторизации**: разрешены всплывающие окна
+  (`javascript-can-open-windows-automatically`), окно входа показывается
+  после `ready-to-show` и привязано к приложению.
+- **Загрузки треков**: реализован `decide-destination` — файлы сохраняются в
+  «Загрузки» с уникальными именами и уведомлением о завершении.
+- Включён `enable-encrypted-media`, исправлена горячая клавиша `F5`.
 
 ## Переменные окружения
 

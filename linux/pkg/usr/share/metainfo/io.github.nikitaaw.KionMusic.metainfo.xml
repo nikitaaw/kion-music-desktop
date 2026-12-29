@@ -30,6 +30,15 @@
   </categories>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="1.0.0" date="2026-12-29"/>
+    <release version="1.0.2" date="2026-12-29">
+      <description>
+        <p>Исправлено окно авторизации (разрешены всплывающие окна) и сохранение загрузок в «Загрузки» с уникальными именами; исправлена горячая клавиша F5.</p>
+      </description>
+    </release>
+    <release version="1.0.1" date="2026-12-29">
+      <description>
+        <p>Убраны лишние настройки WebKit; добавлены переключатели KION_WEBGL, KION_SMOOTH_SCROLL и KION_NVIDIA_SAFE для проверки скорости.</p>
+      </description>
+    </release>
   </releases>
 </component>

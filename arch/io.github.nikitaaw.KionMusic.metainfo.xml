@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.nikitaaw.KionMusic</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>КИОН Музыка</name>
+  <summary>Неофициальный настольный клиент КИОН Музыка</summary>
+  <developer id="io.github.nikitaaw">
+    <name>nikitaaw</name>
+  </developer>
+  <description>
+    <p>
+      Тонкая нативная обёртка вокруг официального веб-плеера «КИОН Музыка»
+      (music.mts.ru): вход в аккаунт, прослушивание музыки, плейлисты,
+      загрузка треков, полноэкранный режим и горячие клавиши.
+    </p>
+    <ul>
+      <li>постоянный профиль — вход сохраняется между запусками</li>
+      <li>загрузка треков в «Загрузки» с уведомлением</li>
+      <li>горячие клавиши: F11, Ctrl+R, Alt+стрелки, Ctrl+Q</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.nikitaaw.KionMusic.desktop</launchable>
+  <url type="homepage">https://github.com/nikitaaw/kion-music-desktop</url>
+  <url type="bugtracker">https://github.com/nikitaaw/kion-music-desktop/issues</url>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Audio</category>
+    <category>Player</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.2" date="2026-12-29">
+      <description>
+        <p>Исправлено окно авторизации (разрешены всплывающие окна) и сохранение загрузок в «Загрузки» с уникальными именами; исправлена горячая клавиша F5.</p>
+      </description>
+    </release>
+    <release version="1.0.1" date="2026-12-29">
+      <description>
+        <p>Убраны лишние настройки WebKit; добавлены переключатели KION_WEBGL, KION_SMOOTH_SCROLL и KION_NVIDIA_SAFE для проверки скорости.</p>
+      </description>
+    </release>
+  </releases>
+</component>

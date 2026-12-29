@@ -13,7 +13,7 @@ import urllib.parse
 
 APP_ID = "io.github.nikitaaw.KionMusic"
 APP_NAME = "КИОН Музыка"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.2"
 DEFAULT_URL = "https://music.mts.ru/"
 DATA_SUBDIR = "kion-music"
 DOWNLOAD_URL = "https://music.mts.ru/"
@@ -64,15 +64,25 @@ def resolve_home_url():
 
 # ────── Настройки WebView ──────
 
+def _env_flag(name, default=True):
+    # Переключатели для замеров производительности: KION_<NAME>=0 выключает
+    value = os.environ.get(name)
+    if value is None or value == "":
+        return default
+    return value.strip().lower() not in ("0", "false", "no", "off")
+
+
 def apply_settings(settings):
     props = {
         "enable-javascript": True,
         "enable-media": True,
         "enable-webaudio": True,
-        "enable-webgl": True,
-        "enable-smooth-scrolling": True,
+        "enable-webgl": _env_flag("KION_WEBGL"),
+        "enable-smooth-scrolling": _env_flag("KION_SMOOTH_SCROLL"),
         "enable-page-cache": True,
         "enable-back-forward-navigation-gestures": True,
+        "javascript-can-open-windows-automatically": True,
+        "enable-encrypted-media": True,
         "media-playback-requires-user-gesture": False,
         "enable-developer-extras": bool(os.environ.get("KION_DEBUG")),
     }
@@ -155,7 +165,6 @@ class MainWindow(Gtk.ApplicationWindow):
         super().__init__(application=app)
         self.home_url = resolve_home_url()
         self.context = make_context()
-        self.settings = make_settings()
 
         self.set_title(APP_NAME)
         self.set_default_size(1280, 840)
@@ -288,7 +297,10 @@ class MainWindow(Gtk.ApplicationWindow):
             window.set_title(title)
 
     def _on_decide_policy(self, view, decision, decision_type):
-        if decision_type != WebKit2.PolicyDecisionType.NAVIGATION_ACTION:
+        if decision_type not in (
+            WebKit2.PolicyDecisionType.NAVIGATION_ACTION,
+            WebKit2.PolicyDecisionType.NEW_WINDOW_ACTION,
+        ):
             return False
         action = decision.get_navigation_action()
         uri = action.get_request().get_uri() or ""
@@ -307,14 +319,35 @@ class MainWindow(Gtk.ApplicationWindow):
         # Всплывающие окна (OAuth-вход, target=_blank) — отдельное окно
         # с общим контекстом и профилем
         child = WebKit2.WebView.new_with_related_view(view)
-        popup = Gtk.Window()
+        app = self.get_application()
+        popup = Gtk.Window(application=app) if app is not None else Gtk.Window()
         popup.set_transient_for(self)
         popup.set_title(APP_NAME)
         popup.set_default_size(1000, 720)
         popup.set_icon_name(APP_ID)
         popup.add(child)
         self._wire_view(child, popup)
-        popup.show_all()
+        if not hasattr(self, "_popups"):
+            self._popups = set()
+        self._popups.add(popup)
+        popup.connect("destroy", lambda *_: self._popups.discard(popup))
+
+        shown = {"done": False}
+
+        def show_popup(*_args):
+            if shown["done"]:
+                return
+            shown["done"] = True
+            try:
+                popup.show_all()
+                popup.present()
+            except Exception:
+                pass
+
+        # WebKit рекомендует показывать новое окно только после ready-to-show
+        child.connect("ready-to-show", show_popup)
+        # Страховка, если страница не успела отрисоваться
+        GLib.timeout_add(500, lambda: (show_popup(), False)[1])
         return child
 
     def _on_load_failed(self, view, load_event, failing_uri, error):
@@ -378,25 +411,64 @@ class MainWindow(Gtk.ApplicationWindow):
 
     # ────── Загрузки ──────
 
+    def _downloads_dir(self):
+        path = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOWNLOAD)
+        if not path:
+            path = os.path.join(os.path.expanduser("~"), "Downloads")
+        try:
+            os.makedirs(path, exist_ok=True)
+        except OSError:
+            pass
+        return path
+
+    @staticmethod
+    def _unique_filename(directory, filename):
+        filename = os.path.basename((filename or "").strip()) or "download"
+        base, ext = os.path.splitext(filename)
+        candidate = os.path.join(directory, filename)
+        index = 1
+        while os.path.exists(candidate):
+            candidate = os.path.join(directory, "%s (%d)%s" % (base, index, ext))
+            index += 1
+        return candidate
+
     def _on_download_started(self, context, download):
+        state = {"path": None, "name": "файл"}
+
+        def on_decide_destination(dl, suggested_filename):
+            try:
+                path = self._unique_filename(
+                    self._downloads_dir(), suggested_filename or "download"
+                )
+                state["path"] = path
+                state["name"] = os.path.basename(path)
+                dl.set_destination(GLib.filename_to_uri(path, None))
+                return True
+            except Exception:
+                return False
+
         def name_of(dl):
+            if state["path"]:
+                return state["name"]
             try:
                 destination = dl.get_destination()
                 if destination:
                     return os.path.basename(GLib.filename_from_uri(destination)[0])
             except Exception:
                 pass
-            try:
-                return dl.get_suggested_filename() or "файл"
-            except Exception:
-                return "файл"
+            return state["name"]
 
         def on_finished(dl):
-            self._notify("Загрузка завершена", "%s — сохранено в «Загрузки»" % name_of(dl))
+            self._notify(
+                "Загрузка завершена",
+                "%s — сохранено в «Загрузки»" % name_of(dl),
+            )
 
         def on_failed(dl, error):
-            self._notify("Ошибка загрузки", "%s: %s" % (name_of(dl), error.message))
+            message = getattr(error, "message", None) or str(error)
+            self._notify("Ошибка загрузки", "%s: %s" % (name_of(dl), message))
 
+        download.connect("decide-destination", on_decide_destination)
         download.connect("finished", on_finished)
         download.connect("failed", on_failed)
 
@@ -433,7 +505,7 @@ class KionMusicApp(Gtk.Application):
             ("home", self._act_home, ["<Alt>Home"]),
             ("back", self._act_back, ["<Alt>Left"]),
             ("forward", self._act_forward, ["<Alt>Right"]),
-            ("reload", self._act_reload, ["<Control>r", "<F5>"]),
+            ("reload", self._act_reload, ["<Control>r", "F5"]),
             ("browser", self._act_browser, ["<Control><Shift>o"]),
             ("fullscreen", self._act_fullscreen, ["F11"]),
             ("about", self._act_about, []),
